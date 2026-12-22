@@ -7,7 +7,13 @@ padrao_aceito = re.compile(r"Accepted password for (\S+) from (\S+)")
 padrao_sudo = re.compile(r"sudo:\s+(\S+) : .*COMMAND=(.+)")
 falhas_por_ip = Counter()
 
-with open(arquivo) as f:
+try:
+    f = open(arquivo)
+except FileNotFoundError:
+    print(f"Erro: arquivo nao encontrado: {arquivo}")
+    sys.exit(1)
+
+with f:        
     for linha in f:
         m = padrao_falha.search(linha)
         if m:
