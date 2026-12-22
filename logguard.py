@@ -40,7 +40,7 @@ print("\nFalhas por usuario:")
 for usuario, total in falhas_por_usuario.most_common():
     print(f"  {usuario}: {total}")
 
-LIMITE = 3
+LIMITE = int(sys.argv[2]) if len(sys.argv) > 2 else 3
 print("\nAlertas de possivel forca bruta:")
 for ip, total in falhas_por_ip.most_common():
     if total >= LIMITE:
