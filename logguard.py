@@ -1,6 +1,7 @@
 import re
 from collections import Counter
 import sys
+import json
 arquivo = sys.argv[1] if len(sys.argv) > 1 else "exemplo.log"
 padrao_falha = re.compile(r"Failed password for (\S+) from (\S+)")
 padrao_aceito = re.compile(r"Accepted password for (\S+) from (\S+)")
@@ -38,7 +39,7 @@ for ip, total in falhas_por_ip.most_common():
 print("\nFalhas por usuario:")
 for usuario, total in falhas_por_usuario.most_common():
     print(f"  {usuario}: {total}")
-        
+
 LIMITE = 3
 print("\nAlertas de possivel forca bruta:")
 for ip, total in falhas_por_ip.most_common():
@@ -56,6 +57,19 @@ with open("relatorio.txt", "w") as r:
         if total >= LIMITE:
             r.write(f"  ALERTA: {ip} com {total} falhas\n")
 
-print("\nRelatorio salvo em relatorio.txt")                                          
+print("\nRelatorio salvo em relatorio.txt")     
+
+dados = {
+    "arquivo": arquivo,
+    "falhas_por_ip": dict(falhas_por_ip),
+    "falhas_por_usuario": dict(falhas_por_usuario),
+    "alertas": [ip for ip, total in falhas_por_ip.items() if total >= LIMITE],
+
+}
+
+with open("relatorio.json", "w") as rj:
+    json.dump(dados, rj, indent=2)
+
+print("Relatorio JSON salvo em relatorio.json")    
 
 
