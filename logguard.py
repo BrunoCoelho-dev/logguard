@@ -6,8 +6,10 @@ arquivo = sys.argv[1] if len(sys.argv) > 1 else "exemplo.log"
 padrao_falha = re.compile(r"Failed password for (\S+) from (\S+)")
 padrao_aceito = re.compile(r"Accepted password for (\S+) from (\S+)")
 padrao_sudo = re.compile(r"sudo:\s+(\S+) : .*COMMAND=(.+)")
+padrao_invalido = re.compile(r"Failed password for invalid user (\S+) from (\S+)")
 falhas_por_ip = Counter()
 falhas_por_usuario = Counter()
+usuarios_invalidos = Counter()
 
 try:
     f = open(arquivo)
@@ -30,7 +32,11 @@ with f:
         m3 = padrao_sudo.search(linha)
         if m3:
             print(f"Sudo: usuario={m3.group(1)} comando={m3.group(2)}") 
-
+        
+        m4 = padrao_invalido.search(linha)
+        if m4:
+            usuarios_invalidos[m4.group(1)] += 1
+            falhas_por_ip[m4.group(2)] += 1
 
 print("Falhas por IP:")
 for ip, total in falhas_por_ip.most_common():
@@ -39,7 +45,9 @@ for ip, total in falhas_por_ip.most_common():
 print("\nFalhas por usuario:")
 for usuario, total in falhas_por_usuario.most_common():
     print(f"  {usuario}: {total}")
-
+print("\nUsuarios invalidos tentados:")
+for usuario, total in usuarios_invalidos.most_common():
+    print(f"  {usuario}: {total}")
 LIMITE = int(sys.argv[2]) if len(sys.argv) > 2 else 3
 print("\nAlertas de possivel forca bruta:")
 for ip, total in falhas_por_ip.most_common():
@@ -63,6 +71,7 @@ dados = {
     "arquivo": arquivo,
     "falhas_por_ip": dict(falhas_por_ip),
     "falhas_por_usuario": dict(falhas_por_usuario),
+    "usuarios_invalidos": dict(usuarios_invalidos),
     "alertas": [ip for ip, total in falhas_por_ip.items() if total >= LIMITE],
 
 }
@@ -71,5 +80,3 @@ with open("relatorio.json", "w") as rj:
     json.dump(dados, rj, indent=2)
 
 print("Relatorio JSON salvo em relatorio.json")    
-
-
