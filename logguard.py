@@ -6,6 +6,7 @@ padrao_falha = re.compile(r"Failed password for (\S+) from (\S+)")
 padrao_aceito = re.compile(r"Accepted password for (\S+) from (\S+)")
 padrao_sudo = re.compile(r"sudo:\s+(\S+) : .*COMMAND=(.+)")
 falhas_por_ip = Counter()
+falhas_por_usuario = Counter()
 
 try:
     f = open(arquivo)
@@ -19,6 +20,7 @@ with f:
         if m:
             usuario, ip = m.groups()
             falhas_por_ip[ip] += 1
+            falhas_por_usuario[usuario] += 1
 
         m2 = padrao_aceito.search(linha)
         if m2:
@@ -32,6 +34,11 @@ with f:
 print("Falhas por IP:")
 for ip, total in falhas_por_ip.most_common():
     print(f"  {ip}: {total}")
+
+print("\nFalhas por usuario:")
+for usuario, total in falhas_por_usuario.most_common():
+    print(f"  {usuario}: {total}")
+        
 LIMITE = 3
 print("\nAlertas de possivel forca bruta:")
 for ip, total in falhas_por_ip.most_common():
